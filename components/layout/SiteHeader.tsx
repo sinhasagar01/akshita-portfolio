@@ -25,7 +25,7 @@ const NAV = [
   { id: "work",    label: "Work"    },
   { id: "process", label: "Process" },
   { id: "about",   label: "About"   },
-  { id: "blog",    label: "Blog", href: "/blog" },
+  { id: "blog",    label: "Blog", href: "/blog", hidden: true },
   /* A THIRD ROUTE ENTRY, and adding it is the whole change for the same reason `blog` and
      `palettes` were: it has an `href` and no home-page section, `isRoute` derives that from the
      presence of `href`, and the four consumers already guard on it.
@@ -40,7 +40,7 @@ const NAV = [
      is. The gallery is explicitly the things that are NOT work — its own masthead says so — so
      sitting next to the case studies would invite exactly the overlap the collection was scoped to
      avoid when "Projects" as a filter was ruled a duplication of the work section. */
-  { id: "gallery", label: "Gallery", href: "/gallery" },
+  { id: "gallery", label: "Gallery", href: "/gallery", hidden: true },
   /* ⚠ A ROUTE ENTRY, LIKE `blog` — it has an `href` and NO section on the home page, so the
      scroll-spy and the scroll handlers must never see it. `isRoute` derives that from the presence
      of `href` and every consumer guards on it, which is why adding this line is the whole change.
@@ -80,9 +80,10 @@ const NAV = [
      guess wearing a different digit. What would actually earn an index is a piece that CANNOT be
      reached from the others — something nobody arriving at `/palettes` would think to look for. Two
      pages about the same subject, each linking the other, is not that. */
-  { id: "palettes", label: "Playground", href: "/palettes" },
+  { id: "palettes", label: "Playground", href: "/palettes", hidden: true },
   { id: "contact", label: "Contact" },
 ] as const;
+const VISIBLE_NAV = NAV.filter((item) => !("hidden" in item));
 
 type NavItem = (typeof NAV)[number];
 /** The ids that are real sections — a route entry has no element and must never reach the
@@ -499,7 +500,7 @@ export default function SiteHeader({ links }: { links: ElsewhereLink[] }) {
             <div className="nav-desktop">
               <nav ref={linksRef} className="nav-links" aria-label="Site sections" onPointerLeave={clearIndicator}>
                 <span ref={indRef} className="nav-ind" aria-hidden="true" />
-                {NAV.map((item) => (
+                {VISIBLE_NAV.map((item) => (
                   <Link
                     key={item.id}
                     href={navHref(item, isHome)}
@@ -586,7 +587,7 @@ export default function SiteHeader({ links }: { links: ElsewhereLink[] }) {
           one guarded and one not — which is why the defect reads as an omission rather than a
           decision, and why the fix is the existing spelling rather than a new mechanism. */}
       <div id="nav-sheet" inert={!sheetOpen} className={`nav-sheet${sheetOpen ? " is-open" : ""}`}>
-        {NAV.map((item) => (
+        {VISIBLE_NAV.map((item) => (
           <Link
             key={item.id}
             href={navHref(item, isHome)}
@@ -632,7 +633,7 @@ export default function SiteHeader({ links }: { links: ElsewhereLink[] }) {
         className={`header-mobile-menu${menuOpen ? " open" : ""}`}
       >
         <nav aria-label="Mobile site navigation" className="flex flex-col mt-auto">
-          {NAV.map((item) => (
+          {VISIBLE_NAV.map((item) => (
             <Link
               key={item.id}
               href={navHref(item, isHome)}
